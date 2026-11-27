@@ -1,16 +1,21 @@
 import { defineField, defineType } from 'sanity';
 
-
 export function createLegalPageType(name: string, title: string) {
   return defineType({
     name,
     title,
     type: 'document',
     fields: [
-        defineField({
+      defineField({
         name: 'body',
-        title: 'Body',
+        title: 'Body (English)',
         description: 'Page content. Put headings inside the text — there is no separate title on the site.',
+        type: 'blockContent',
+      }),
+      defineField({
+        name: 'bodyEs',
+        title: 'Body (Spanish, optional)',
+        description: 'Shown on the Spanish page. Leave empty to show the English text.',
         type: 'blockContent',
       }),
     ],
