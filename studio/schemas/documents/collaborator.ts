@@ -11,10 +11,17 @@ export default defineType({
       type: 'string',
       validation: (Rule) => Rule.required(),
     }),
+    defineField({
+      name: 'nameEs',
+      title: 'Name (Spanish, optional)',
+      description: 'Only if the name is translated (e.g. an institution). Leave empty to use the name above.',
+      type: 'string',
+    }),
   ],
   preview: {
     select: {
       title: 'name',
+      subtitle: 'nameEs',
     },
   },
 });

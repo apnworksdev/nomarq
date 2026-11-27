@@ -1,52 +1,59 @@
 import { defineField, type SlugIsUniqueValidator } from 'sanity';
 
-import { defaultLanguage } from '../../lib/i18n';
-
-const isUniquePerLanguage: SlugIsUniqueValidator = async (slug, context) => {
+/** A slug must be unique across both the shared slug and the Spanish override. */
+const isUniqueAcrossLanguages: SlugIsUniqueValidator = async (slug, context) => {
   if (!slug) {
     return true;
   }
 
   const { document, getClient } = context;
   const client = getClient({ apiVersion: '2024-01-01' });
-  const id = document._id.replace(/^drafts\./, '');
-  const language = (document?.language as string | undefined) ?? defaultLanguage;
+  const id = document?._id.replace(/^drafts\./, '');
 
   const query = `!defined(*[
     _type == $type &&
-    slug.current == $slug &&
-    coalesce(language, $defaultLanguage) == $language &&
+    (slug.current == $slug || slugEs.current == $slug) &&
     !(_id in [$draft, $published])
   ][0]._id)`;
 
   return client.fetch<boolean>(query, {
-    type: document._type,
+    type: document?._type,
     slug,
-    language,
-    defaultLanguage,
     draft: `drafts.${id}`,
     published: id,
   });
 };
 
 type LocalizedSlugFieldOptions = {
-  source?: string;
-  maxLength?: number;
   group?: string;
 };
 
-export const localizedSlugField = (options: LocalizedSlugFieldOptions = {}) =>
+const slugOptions = {
+  source: 'title.en',
+  maxLength: 96,
+  isUnique: isUniqueAcrossLanguages,
+};
+
+/** Shared URL slug plus an optional Spanish override. */
+export const localizedSlugFields = (options: LocalizedSlugFieldOptions = {}) => [
   defineField({
     name: 'slug',
     title: 'Slug',
     type: 'slug',
-    description:
-      'URL slug for this language. It can match the other language version (e.g. casa-laspre in both EN and ES).',
-    options: {
-      source: options.source ?? 'title',
-      maxLength: options.maxLength ?? 96,
-      isUnique: isUniquePerLanguage,
-    },
+    description: 'URL slug, used in both languages unless a Spanish slug is set below.',
+    options: slugOptions,
     validation: (Rule) => Rule.required(),
     group: options.group,
-  });
+  }),
+  defineField({
+    name: 'slugEs',
+    title: 'Slug (Spanish, optional)',
+    type: 'slug',
+    description: 'Only if the Spanish URL should differ. Leave empty to use the slug above.',
+    options: {
+      ...slugOptions,
+      source: 'title.es',
+    },
+    group: options.group,
+  }),
+];

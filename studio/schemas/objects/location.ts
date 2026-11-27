@@ -19,22 +19,22 @@ export default defineType({
         defineField({
           name: 'full',
           title: 'Full',
-          description: 'e.g. Spain',
-          type: 'string',
+          description: 'e.g. Spain / España',
+          type: 'localeString',
         }),
         defineField({
           name: 'short',
           title: 'Short',
-          description: 'e.g. SP',
-          type: 'string',
+          description: 'e.g. SP / ES',
+          type: 'localeString',
         }),
       ],
     }),
   ],
   validation: (Rule) =>
-    Rule.custom((value) => {
+    Rule.custom((value?: { place?: string; country?: { full?: { en?: string }; short?: { en?: string } } }) => {
       const hasPlace = Boolean(value?.place);
-      const hasCountry = Boolean(value?.country?.full || value?.country?.short);
+      const hasCountry = Boolean(value?.country?.full?.en || value?.country?.short?.en);
 
       if (!hasPlace && !hasCountry) {
         return 'Enter a place, country, or both';
@@ -45,8 +45,8 @@ export default defineType({
   preview: {
     select: {
       place: 'place',
-      countryFull: 'country.full',
-      countryShort: 'country.short',
+      countryFull: 'country.full.en',
+      countryShort: 'country.short.en',
     },
     prepare({ place, countryFull, countryShort }) {
       const full =

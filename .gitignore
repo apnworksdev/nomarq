@@ -19,3 +19,8 @@ dist/
 
 # Sanity
 studio/.sanity/
+backups/
+studio/migrations/out/
+
+# Local notes (ADR, cutover runbook)
+docs/

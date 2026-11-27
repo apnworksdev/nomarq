@@ -1,81 +1,66 @@
 import { imageProjection } from './shared';
 
-/** GROQ path to the translated project document for the requested language. */
-export const translatedProjectRef = `*[_type == "translation.metadata" && references(^._id)][0].translations[language == $language][0].value->`;
-
 /**
- * Prefer the translation's images when it has any; otherwise inherit the base
- * document's gallery so editors only maintain visuals once (# shared media).
+ * Translated fields are stored as `{ en, es }`.
+ * Read the requested language, falling back to English.
  */
-export const localizedProjectImages = `coalesce(
-  select(count(${translatedProjectRef}images[defined(image.asset)]) > 0 => ${translatedProjectRef}images),
-  select(count(images[defined(image.asset)]) > 0 => images)
-)`;
+export const t = (field: string) => `coalesce(${field}[$language], ${field}.en)`;
 
-/** Join referenced name documents into a comma-separated string. */
-export function joinReferencedNames(translatedRef: string, field: string) {
-  const value = `coalesce(${translatedRef}${field}, ${field})`;
+/** Slug for the requested language: Spanish override when set, otherwise shared. */
+export const localizedSlug = `select($language == "es" && defined(slugEs.current) => slugEs.current, slug.current)`;
 
-  return `array::join(array::compact(${value}[]->name), ", ")`;
+/** Match a URL slug against the shared slug or the Spanish override. */
+export const matchesSlug = `(slug.current == $slug || slugEs.current == $slug)`;
+
+export const localizedLocationProjection = `"location": location {
+  place,
+  country {
+    "full": ${t('full')},
+    "short": ${t('short')}
+  }
+}`;
+
+/** Join referenced collaborator/photographer names (Spanish name when set). */
+export function joinReferencedNames(field: string) {
+  return `array::join(array::compact(${field}[]->{
+    "name": select($language == "es" && defined(nameEs) => nameEs, name)
+  }.name), ", ")`;
 }
 
-/** English base documents, plus translations whose English original was deleted. */
-export const canonicalLanguageFilter = `(!defined(language) || language == $defaultLanguage || (
-  language == $language &&
-  count(*[_type == "translation.metadata" && references(^._id)].translations[language == $defaultLanguage && defined(value->._id)]) == 0
-))`;
+/** Published projects with real content. */
+export const validProjectFilter = `_type == "project" && defined(slug.current) && defined(title.en) && count(images[defined(image.asset)]) > 0`;
 
-/** Published projects with real content (excludes empty i18n stubs).
- * One base document per project; translations resolve via coalesce. */
-export const validProjectFilter = `_type == "project" && defined(slug.current) && defined(title) && count(images[defined(image.asset)]) > 0 && ${canonicalLanguageFilter}`;
+export const localizedProjectCardProjection = `
+  "title": ${t('title')},
+  "slug": ${localizedSlug},
+  ${localizedLocationProjection},
+  "coverImage": images[defined(image.asset)][0] ${imageProjection}
+`;
 
 export const localizedProjectListProjection = `
-  "title": coalesce(${translatedProjectRef}title, title),
-  "slug": coalesce(${translatedProjectRef}slug.current, slug.current),
-  "description": coalesce(${translatedProjectRef}description, description),
-  "shortDescription": coalesce(${translatedProjectRef}shortDescription, shortDescription),
-  "location": coalesce(${translatedProjectRef}location, location) {
-    place,
-    country {
-      full,
-      short
-    }
-  },
-  "images": ${localizedProjectImages}[] ${imageProjection},
-  "use": coalesce(${translatedProjectRef}use, use)[]->{
+  "title": ${t('title')},
+  "slug": ${localizedSlug},
+  "description": ${t('description')},
+  "shortDescription": ${t('shortDescription')},
+  ${localizedLocationProjection},
+  "images": images[] ${imageProjection},
+  "use": use[]->{
     titleEn,
     titleEs,
     "slug": slug.current
   },
-  "year": coalesce(${translatedProjectRef}year, year),
-  "selected": coalesce(${translatedProjectRef}selected, selected, true)
-`;
-
-export const localizedProjectCardProjection = `
-  "title": coalesce(${translatedProjectRef}title, title),
-  "slug": coalesce(${translatedProjectRef}slug.current, slug.current),
-  "location": coalesce(${translatedProjectRef}location, location) {
-    place,
-    country {
-      full,
-      short
-    }
-  },
-  "coverImage": ${localizedProjectImages}[0] ${imageProjection}
+  year,
+  "selected": coalesce(selected, true)
 `;
 
 export const localizedProjectDetailProjection = `
   ${localizedProjectListProjection},
-  "useRefIds": coalesce(${translatedProjectRef}use, use[]._ref),
-  "year": coalesce(${translatedProjectRef}year, year),
-  "collaborators": ${joinReferencedNames(translatedProjectRef, 'collaborators')},
-  "photography": ${joinReferencedNames(translatedProjectRef, 'photography')},
-  "deeperSections": coalesce(
-    select(count(${translatedProjectRef}deeperSections[defined(name) && name != "" && count(images[defined(image.asset)]) > 0]) > 0 => ${translatedProjectRef}deeperSections),
-    deeperSections
-  )[] {
-    name,
-    description,
+  "useRefIds": use[]._ref,
+  "collaborators": ${joinReferencedNames('collaborators')},
+  "photography": ${joinReferencedNames('photography')},
+  "deeperSections": deeperSections[] {
+    "name": ${t('name')},
+    "description": ${t('description')},
     "images": images[] ${imageProjection}
   }
 `;

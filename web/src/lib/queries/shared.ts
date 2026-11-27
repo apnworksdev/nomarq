@@ -45,18 +45,3 @@ export const sanityImageProjection = `{
   alt,
   asset
 }`;
-
-export const locationProjection = `location {
-  place,
-  country {
-    full,
-    short
-  }
-}`;
-
-export const projectCardFields = `
-  title,
-  "slug": slug.current,
-  ${locationProjection},
-  "coverImage": images[0] ${imageProjection}
-`;

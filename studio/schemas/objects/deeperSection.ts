@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity';
 
+import { requireEnglish } from './locale';
+
 export default defineType({
   name: 'deeperSection',
   title: 'Deeper section',
@@ -8,16 +10,15 @@ export default defineType({
     defineField({
       name: 'name',
       title: 'Name',
-      description: 'Section label shown after Acceder (in this document’s language).',
-      type: 'string',
-      validation: (Rule) => Rule.required(),
+      description: 'Section label shown after Acceder.',
+      type: 'localeString',
+      validation: requireEnglish,
     }),
     defineField({
       name: 'description',
       title: 'Description',
       description: 'Shown in the overlay while this section is active.',
-      type: 'text',
-      rows: 5,
+      type: 'localeText',
     }),
     defineField({
       name: 'images',
@@ -29,7 +30,7 @@ export default defineType({
   ],
   preview: {
     select: {
-      title: 'name',
+      title: 'name.en',
       media: 'images.0.image',
       imageCount: 'images',
     },

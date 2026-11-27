@@ -1,10 +1,7 @@
 import type { Locale } from '../i18n';
 import type { FooterDocument } from '../footer';
 
-export const footerQuery = `coalesce(
-  *[_type == "translation.metadata" && references("footer")][0].translations[language == $language][0].value->,
-  *[_id == "footer"][0]
-) {
+export const footerQuery = `*[_id == "footer"][0] {
   phone,
   email,
   address,

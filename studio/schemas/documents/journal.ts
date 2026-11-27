@@ -1,9 +1,8 @@
 import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list';
 import { defineField, defineType } from 'sanity';
 
-import { englishDocumentReferenceFilter } from '../../lib/referenceFilters';
-import { languageField } from '../fields/language';
-import { localizedSlugField } from '../fields/localizedSlug';
+import { localizedSlugFields } from '../fields/localizedSlug';
+import { requireEnglish } from '../objects/locale';
 
 export default defineType({
   name: 'journal',
@@ -11,15 +10,14 @@ export default defineType({
   type: 'document',
   orderings: [orderRankOrdering],
   fields: [
-    languageField,
     orderRankField({ type: 'journal' }),
     defineField({
       name: 'title',
       title: 'Title',
-      type: 'string',
-      validation: (Rule) => Rule.required(),
+      type: 'localeString',
+      validation: requireEnglish,
     }),
-    localizedSlugField(),
+    ...localizedSlugFields(),
     defineField({
       name: 'category',
       title: 'Category',
@@ -52,15 +50,13 @@ export default defineType({
     defineField({
       name: 'description',
       title: 'Description',
-      type: 'text',
-      rows: 5,
+      type: 'localeText',
     }),
     defineField({
       name: 'shortDescription',
       title: 'Short description',
       description: 'Shown on the home page. Usually the first paragraph of the full description.',
-      type: 'text',
-      rows: 3,
+      type: 'localeText',
     }),
     defineField({
       name: 'externalLink',
@@ -86,7 +82,6 @@ export default defineType({
         {
           type: 'reference',
           to: [{ type: 'journal' }],
-          options: englishDocumentReferenceFilter,
         },
       ],
       validation: (Rule) => Rule.max(3),
@@ -94,7 +89,7 @@ export default defineType({
   ],
   preview: {
     select: {
-      title: 'title',
+      title: 'title.en',
       category: 'category.titleEn',
       year: 'year',
       media: 'images.0.image',

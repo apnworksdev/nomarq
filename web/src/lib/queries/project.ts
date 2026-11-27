@@ -2,49 +2,45 @@ import {
   localizedProjectCardProjection,
   localizedProjectDetailProjection,
   localizedProjectListProjection,
-  translatedProjectRef,
+  matchesSlug,
   validProjectFilter,
 } from './localized';
 
-export const projectsQuery = `*[${validProjectFilter}] | order(orderRank asc, title asc) {
+export const projectsQuery = `*[${validProjectFilter}] | order(orderRank asc, title.en asc) {
   ${localizedProjectListProjection}
 }`;
 
-export const projectBySlugQuery = `*[${validProjectFilter} && (
-  slug.current == $slug
-  || ${translatedProjectRef}slug.current == $slug
-)][0] {
+export const projectBySlugQuery = `*[${validProjectFilter} && ${matchesSlug}][0] {
   ${localizedProjectDetailProjection},
-  "relatedProjects": coalesce(${translatedProjectRef}relatedProjects, relatedProjects)[]->{
+  "relatedProjects": relatedProjects[]->{
     ${localizedProjectCardProjection}
   }
 }`;
 
 export const relatedProjectsQuery = `*[
   ${validProjectFilter}
-  && slug.current != $slug
+  && !${matchesSlug}
   && !(slug.current in $excludeSlugs)
+  && !(slugEs.current in $excludeSlugs)
 ] {
   ${localizedProjectCardProjection},
-  "score": count((coalesce(${translatedProjectRef}use, use[]._ref))[@ in $useIds])
-    + select(coalesce(${translatedProjectRef}location.country.full, location.country.full) == $countryFull => 2, 0)
-    + select(coalesce(${translatedProjectRef}location.place, location.place) == $place => 1, 0)
+  orderRank,
+  "score": count(use[]._ref[@ in $useIds])
+    // Compare English country names so both languages score the same.
+    + select(location.country.full.en == *[_type == "project" && ${matchesSlug}][0].location.country.full.en => 2, 0)
+    + select(location.place == $place => 1, 0)
 }
-| order(score desc, title asc)
+| order(score desc, orderRank asc)
 [0...$limit]`;
 
 export const projectSlugsQuery = `*[${validProjectFilter}] {
-  "slug": coalesce(${translatedProjectRef}slug.current, slug.current)
+  "slug": slug.current
 }`;
 
 /** Projects that have at least one deeper section with images (for /priv static paths). */
 export const projectPrivSlugsQuery = `*[
   ${validProjectFilter} &&
-  count(
-    coalesce(${translatedProjectRef}deeperSections, deeperSections)[
-      defined(name) && name != "" && count(images[defined(image.asset)]) > 0
-    ]
-  ) > 0
+  count(deeperSections[defined(name.en) && count(images[defined(image.asset)]) > 0]) > 0
 ] {
-  "slug": coalesce(${translatedProjectRef}slug.current, slug.current)
+  "slug": slug.current
 }`;

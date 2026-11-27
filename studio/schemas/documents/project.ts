@@ -1,9 +1,8 @@
 import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list';
 import { defineField, defineType } from 'sanity';
 
-import { englishDocumentReferenceFilter } from '../../lib/referenceFilters';
-import { languageField } from '../fields/language';
-import { localizedSlugField } from '../fields/localizedSlug';
+import { localizedSlugFields } from '../fields/localizedSlug';
+import { requireEnglish } from '../objects/locale';
 
 export default defineType({
   name: 'project',
@@ -15,25 +14,24 @@ export default defineType({
   ],
   orderings: [orderRankOrdering],
   fields: [
-    languageField,
     orderRankField({ type: 'project' }),
     defineField({
       name: 'title',
       title: 'Title',
-      type: 'string',
-      validation: (Rule) => Rule.required(),
+      type: 'localeString',
+      validation: requireEnglish,
       group: 'main',
     }),
     defineField({
       name: 'selected',
       title: 'Selected',
       description:
-        'Selected projects appear in the home highlights (if linked), the grid, and the list. Unselected projects appear only in the list — per language.',
+        'Selected projects appear in the home highlights (if linked), the grid, and the list. Unselected projects appear only in the list.',
       type: 'boolean',
       initialValue: true,
       group: 'main',
     }),
-    localizedSlugField({ group: 'main' }),
+    ...localizedSlugFields({ group: 'main' }),
     defineField({
       name: 'location',
       title: 'Location',
@@ -73,23 +71,21 @@ export default defineType({
     defineField({
       name: 'description',
       title: 'Description',
-      type: 'text',
-      rows: 5,
+      type: 'localeText',
       group: 'main',
     }),
     defineField({
       name: 'shortDescription',
       title: 'Short description',
       description: 'Shown on the home page. Usually the first paragraph of the full description.',
-      type: 'text',
-      rows: 3,
+      type: 'localeText',
       group: 'main',
     }),
     defineField({
       name: 'images',
       title: 'Images',
       description:
-        'The first image is used for grids and home sections. Detail pages show up to 6 thumbnails at a time; clicking one brings it to the front. If this language has no images, the site reuses the other language’s gallery automatically.',
+        'Shared by both languages. The first image is used for grids and home sections. Detail pages show up to 6 thumbnails at a time; clicking one brings it to the front.',
       type: 'array',
       of: [{ type: 'imageWithAlt' }],
       group: 'main',
@@ -104,7 +100,6 @@ export default defineType({
         {
           type: 'reference',
           to: [{ type: 'project' }],
-          options: englishDocumentReferenceFilter,
         },
       ],
       validation: (Rule) => Rule.max(3),
@@ -114,7 +109,7 @@ export default defineType({
       name: 'deeperSections',
       title: 'Deeper sections',
       description:
-        'Sections, descriptions, and images for the priv page (/projects/[slug]/priv). The access form on the public project page links here. If this language has no deeper sections with images, the other language’s deeper content is reused for the gallery; translate section names/descriptions when you need different copy.',
+        'Sections, descriptions, and images for the priv page (/projects/[slug]/priv). The access form on the public project page links here.',
       type: 'array',
       of: [{ type: 'deeperSection' }],
       group: 'deeper',
@@ -122,7 +117,7 @@ export default defineType({
   ],
   preview: {
     select: {
-      title: 'title',
+      title: 'title.en',
       selected: 'selected',
       year: 'year',
       locationPlace: 'location.place',

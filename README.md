@@ -73,15 +73,14 @@ Both Astro and Sanity use the same locale ids: `en` (default) and `es`.
 
 ### Sanity localization
 
-Document-level translations via `@sanity/document-internationalization`:
+One document per entry; only text is translated inside it:
 
-- **Localized types:** project, journal, home, about (one document per language, linked in Studio)
-- **Field-level i18n:** use, person (one document with EN + ES title/position fields)
-- Config: `studio/sanity.config.ts` and `studio/lib/i18n.ts`
-
-**In Studio:** open an English document → use the **Translations** panel to create or edit the Spanish version.
-
-Existing documents without a `language` field are treated as English until you publish them again.
+- **Translated fields** use `localeString` / `localeText` (`{ en, es }`). English is required; empty Spanish falls back to English on the site.
+- **Shared fields** (images, order, selected, uses, year, credits, related entries, home layout) exist once.
+- **Slugs:** `slug` is shared; `slugEs` is an optional Spanish URL.
+- **Credits:** collaborators/photographers have an optional `nameEs` for translated names (e.g. institutions).
+- **Field-level i18n** for `use`, `journalCategory`, `person` uses separate `…En` / `…Es` fields.
+- Web queries read translated fields with `t('field')` in `web/src/lib/queries/localized.ts`.
 
 Keep `studio/lib/i18n.ts` and `web/src/lib/i18n.ts` in sync when adding languages.
 

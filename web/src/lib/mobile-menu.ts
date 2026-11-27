@@ -36,7 +36,9 @@ function unlockBackgroundScroll() {
   document.body.style.left = '';
   document.body.style.right = '';
   document.body.style.width = '';
-  window.scrollTo(0, y);
+  // Instant: html has scroll-behavior: smooth, which would visibly glide down
+  // from the top (and keep animating across a language-switch navigation).
+  window.scrollTo({ left: 0, top: y, behavior: 'instant' });
 }
 
 export function setMobileMenuOpen(open: boolean) {

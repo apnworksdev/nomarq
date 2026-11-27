@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity';
 
+import { requireEnglish } from './locale';
+
 export default defineType({
   name: 'teamSection',
   title: 'Area',
@@ -8,8 +10,8 @@ export default defineType({
     defineField({
       name: 'title',
       title: 'Area',
-      type: 'string',
-      validation: (Rule) => Rule.required(),
+      type: 'localeString',
+      validation: requireEnglish,
     }),
     defineField({
       name: 'members',
@@ -21,7 +23,7 @@ export default defineType({
   ],
   preview: {
     select: {
-      title: 'title',
+      title: 'title.en',
       members: 'members',
     },
     prepare({ title, members }) {

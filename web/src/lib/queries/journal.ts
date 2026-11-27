@@ -1,100 +1,86 @@
 import type { Locale } from '../i18n';
 import type { JournalCard, JournalEntry, JournalSection } from '../journal';
-import { joinReferencedNames } from './localized';
+import { joinReferencedNames, localizedSlug, matchesSlug, t } from './localized';
 import { imageProjection } from './shared';
 
-const translatedJournalRef = `*[_type == "translation.metadata" && references(^._id)][0].translations[language == $language][0].value->`;
-
-/** One base document per journal entry; translations resolve via coalesce.
- * Spanish documents whose English original was deleted are included on the Spanish site. */
-const validJournalFilter = `_type == "journal" && defined(title) && defined(slug.current) && (!defined(language) || language == $defaultLanguage || (
-  language == $language &&
-  count(*[_type == "translation.metadata" && references(^._id)].translations[language == $defaultLanguage && defined(value->._id)]) == 0
-))`;
-
-const categoryValue = `coalesce(${translatedJournalRef}category, category)`;
+const validJournalFilter = `_type == "journal" && defined(title.en) && defined(slug.current)`;
 
 const localizedCategoryProjection = `
-  "category": select(defined(${categoryValue}->slug.current) => ${categoryValue}->slug.current, ${categoryValue}),
-  "categorySection": ${categoryValue}->section,
+  "category": select(defined(category->slug.current) => category->slug.current, category),
+  "categorySection": category->section,
   "categoryLabel": select(
-    $language == "es" => coalesce(${categoryValue}->titleEs, ${categoryValue}->titleEn),
-    coalesce(${categoryValue}->titleEn, ${categoryValue}->titleEs)
+    $language == "es" => coalesce(category->titleEs, category->titleEn),
+    coalesce(category->titleEn, category->titleEs)
   )
 `;
 
 const localizedJournalCardProjection = `
-  "title": coalesce(${translatedJournalRef}title, title),
+  "title": ${t('title')},
   ${localizedCategoryProjection},
-  "year": coalesce(${translatedJournalRef}year, year),
-  "slug": coalesce(${translatedJournalRef}slug.current, slug.current),
-  "coverImage": coalesce(${translatedJournalRef}images, images)[0] ${imageProjection}
+  year,
+  "slug": ${localizedSlug},
+  "coverImage": images[0] ${imageProjection}
 `;
 
 const localizedJournalListProjection = `
   _id,
   ${localizedJournalCardProjection},
-  "externalLink": coalesce(${translatedJournalRef}externalLink, externalLink),
-  "description": coalesce(${translatedJournalRef}description, description),
-  "images": coalesce(${translatedJournalRef}images, images)[] ${imageProjection}
+  externalLink,
+  "description": ${t('description')},
+  "images": images[] ${imageProjection}
 `;
 
 const localizedJournalDetailProjection = `
   _id,
   ${localizedJournalListProjection},
-  "collaborators": ${joinReferencedNames(translatedJournalRef, 'collaborators')},
-  "photography": ${joinReferencedNames(translatedJournalRef, 'photography')}
+  "collaborators": ${joinReferencedNames('collaborators')},
+  "photography": ${joinReferencedNames('photography')}
 `;
 
-const categorySlug = `coalesce(${categoryValue}->slug.current, ${categoryValue})`;
-const categorySection = `${categoryValue}->section`;
+const categorySlug = `coalesce(category->slug.current, category)`;
+const categorySection = `category->section`;
+
+const inSection = `(
+  ${categorySection} == $section
+  || (
+    !defined(${categorySection})
+    && ${categorySlug} in $fallbackCategories
+  )
+)`;
 
 export const journalsBySectionQuery = `*[
   ${validJournalFilter}
-  && (
-    ${categorySection} == $section
-    || (
-      !defined(${categorySection})
-      && ${categorySlug} in $fallbackCategories
-    )
-  )
-] | order(orderRank asc, title asc) {
+  && ${inSection}
+] | order(orderRank asc, title.en asc) {
   ${localizedJournalListProjection}
 }`;
 
-export const journalBySlugQuery = `*[${validJournalFilter} && (
-  slug.current == $slug
-  || ${translatedJournalRef}slug.current == $slug
-)][0] {
+export const journalBySlugQuery = `*[${validJournalFilter} && ${matchesSlug}][0] {
   ${localizedJournalDetailProjection},
-  "relatedJournals": coalesce(${translatedJournalRef}relatedJournals, relatedJournals)[]->{
+  "relatedJournals": relatedJournals[]->{
     ${localizedJournalCardProjection}
   }
 }`;
 
 export const relatedJournalsQuery = `*[
   ${validJournalFilter}
-  && slug.current != $slug
+  && !${matchesSlug}
   && !(slug.current in $excludeSlugs)
+  && !(slugEs.current in $excludeSlugs)
 ] {
   ${localizedJournalCardProjection},
+  orderRank,
   "score": select(${categorySlug} == $category => 2, 0)
-    + select(coalesce(${translatedJournalRef}year, year) == $year => 1, 0)
+    + select(year == $year => 1, 0)
 }
-| order(score desc, title asc)
+| order(score desc, orderRank asc)
 [0...$limit]`;
 
 export const journalSlugsBySectionQuery = `*[
   ${validJournalFilter}
-  && (
-    ${categorySection} == $section
-    || (
-      !defined(${categorySection})
-      && ${categorySlug} in $fallbackCategories
-    )
-  )
+  && ${inSection}
 ] {
-  "slug": coalesce(${translatedJournalRef}slug.current, slug.current)
+  "slug": ${localizedSlug}
 }`;
 
 export type JournalsQueryParams = {

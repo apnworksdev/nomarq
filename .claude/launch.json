@@ -1,0 +1,47 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "web"
+      ],
+      "port": 4321
+    },
+    {
+      "name": "web-migration",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PUBLIC_SANITY_DATASET=migration",
+        "npm",
+        "run",
+        "dev",
+        "--prefix",
+        "web",
+        "--",
+        "--port",
+        "4330"
+      ],
+      "port": 4330,
+      "autoPort": false
+    },
+    {
+      "name": "studio-migration",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "SANITY_STUDIO_DATASET=migration",
+        "npm",
+        "run",
+        "dev",
+        "--prefix",
+        "studio"
+      ],
+      "port": 3333,
+      "autoPort": false
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 import { defineField, defineType } from 'sanity';
 
 import { StartingColumnInput } from '../../components/StartingColumnInput';
-import { englishDocumentReferenceFilter } from '../../lib/referenceFilters';
 import {
   normalizeStartingColumn,
   resolveStartingColumn,
@@ -88,7 +87,6 @@ export default defineType({
       title: 'Project',
       type: 'reference',
       to: [{ type: 'project' }],
-      options: englishDocumentReferenceFilter,
       hidden: ({ parent }) => parent?.sectionType !== 'project',
     }),
     defineField({
@@ -96,7 +94,6 @@ export default defineType({
       title: 'Expanded Practice',
       type: 'reference',
       to: [{ type: 'journal' }],
-      options: englishDocumentReferenceFilter,
       hidden: ({ parent }) => parent?.sectionType !== 'journal',
     }),
   ],
@@ -135,8 +132,8 @@ export default defineType({
       verticalCount: 'verticalCount',
       horizontalCount: 'horizontalCount',
       journalCount: 'journalCount',
-      projectTitle: 'project.title',
-      journalTitle: 'journal.title',
+      projectTitle: 'project.title.en',
+      journalTitle: 'journal.title.en',
       journalCategory: 'journal.category.titleEn',
       projectMedia: 'project.images.0.image',
       journalMedia: 'journal.images.0.image',

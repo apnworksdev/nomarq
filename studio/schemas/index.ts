@@ -10,6 +10,7 @@ import deeperSection from './objects/deeperSection';
 import footerLink from './objects/footerLink';
 import homeSection from './objects/homeSection';
 import imageWithAlt from './objects/imageWithAlt';
+import { localeString, localeText } from './objects/locale';
 import location from './objects/location';
 import teamSection from './objects/teamSection';
 import about from './singletons/about';
@@ -22,6 +23,8 @@ import {
 } from './singletons/legalPages';
 
 export const schemaTypes = [
+  localeString,
+  localeText,
   blockContent,
   deeperSection,
   footerLink,

@@ -1,6 +1,5 @@
 import { defineField, defineType } from 'sanity';
 
-import { languageField } from '../fields/language';
 import { legacyOrderRankField } from '../fields/legacyOrderRank';
 
 export default defineType({
@@ -15,7 +14,6 @@ export default defineType({
     { name: 'team', title: 'Team' },
   ],
   fields: [
-    languageField,
     legacyOrderRankField,
     defineField({
       name: 'videoUrl',
@@ -36,8 +34,7 @@ export default defineType({
     defineField({
       name: 'studioDescription',
       title: 'Studio description',
-      type: 'text',
-      rows: 5,
+      type: 'localeText',
       group: 'contact',
     }),
     defineField({
