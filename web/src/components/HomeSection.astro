@@ -47,6 +47,9 @@ const layoutClass =
     : section.sectionType === 'journal'
       ? 'home-section--journal'
       : undefined;
+// Vertical images in the last column would line up with the caption, so they extend over the gap.
+const startsInLastColumn =
+  section.sectionType === 'project' && section.layout === 'vertical' && startingColumn === 5;
 const cover = getHomeSectionCover(item);
 const allImages = getHomeSectionImages(item).filter((image) => image.image);
 const expandable = isHomeSectionExpandable(item);
@@ -57,7 +60,11 @@ const shortDescriptionParagraphs = item.shortDescription
 ---
 
 <article
-  class:list={['home-section', layoutClass, { 'is-active': index === 0 }]}
+  class:list={[
+    'home-section',
+    layoutClass,
+    { 'home-section--last-column': startsInLastColumn, 'is-active': index === 0 },
+  ]}
   style={`--section-index: ${index + 1};${startingColumn ? ` --home-start-column: ${startingColumn};` : ''}`}
   data-section-type={section.sectionType}
   data-home-section={index}

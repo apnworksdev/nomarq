@@ -55,6 +55,11 @@ html[data-home-scroll-restore] {
   --home-span: 4;
 }
 
+/* Starting in the caption's column, the image would align with the text: extend it over the gap. */
+.home-section--vertical.home-section--last-column {
+  margin-left: calc(var(--columns-gap) * -1);
+}
+
 .home-section--horizontal {
   --home-span: 6;
 }
@@ -119,6 +124,10 @@ html[data-home-scroll-restore] {
   .home-section {
     grid-column: auto;
     width: 100%;
+  }
+
+  .home-section--vertical.home-section--last-column {
+    margin-left: 0;
   }
 
   .home-section--journal {
