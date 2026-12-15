@@ -1,0 +1,11 @@
+# Monorepo: the Astro site is in web/. Paths below are relative to that base.
+# Netlify only reads a root netlify.toml unless a base or package directory is set,
+# so this file has to live here. Pages are server-rendered, so the publish
+# directory alone is not the site — the build also emits .netlify/v1/functions.
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
