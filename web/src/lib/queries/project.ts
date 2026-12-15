@@ -34,7 +34,8 @@ export const relatedProjectsQuery = `*[
 [0...$limit]`;
 
 export const projectSlugsQuery = `*[${validProjectFilter}] {
-  "slug": slug.current
+  "slug": slug.current,
+  "slugEs": slugEs.current
 }`;
 
 /** Projects that have at least one deeper section with images (for /priv static paths). */
@@ -42,5 +43,6 @@ export const projectPrivSlugsQuery = `*[
   ${validProjectFilter} &&
   count(deeperSections[defined(name.en) && count(images[defined(image.asset)]) > 0]) > 0
 ] {
-  "slug": slug.current
+  "slug": slug.current,
+  "slugEs": slugEs.current
 }`;

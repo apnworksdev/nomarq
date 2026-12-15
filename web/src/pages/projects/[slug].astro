@@ -1,8 +1,14 @@
 ---
+export const prerender = true;
+
 import { getRelativeLocaleUrl } from 'astro:i18n';
 
-import { fetchProjectBySlug } from '../../lib/load-project';
+import { fetchProjectBySlug, projectStaticPaths } from '../../lib/load-project';
 import ProjectDetailPage from '../../views/ProjectDetailPage.astro';
+
+export async function getStaticPaths() {
+  return projectStaticPaths('en');
+}
 
 const { slug } = Astro.params;
 
