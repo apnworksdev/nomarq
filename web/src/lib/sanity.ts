@@ -16,11 +16,13 @@ if (!projectId || !dataset) {
 
 const token = import.meta.env.SANITY_VIEWER_TOKEN;
 
+// Without a token the preview still works, but shows published content only:
+// a missing token must never take the site down.
 if (isPreview && !token) {
-  throw new Error('PREVIEW=true needs SANITY_VIEWER_TOKEN (a Sanity token with Viewer access) to read drafts.');
+  console.warn('PREVIEW=true without SANITY_VIEWER_TOKEN: showing published content only, no drafts.');
 }
 
-export const sanity = isPreview
+export const sanity = isPreview && token
   ? createClient({
       projectId,
       dataset,
