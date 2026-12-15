@@ -1,7 +1,8 @@
 # Monorepo: the Astro site is in web/. Paths below are relative to that base.
 # Netlify only reads a root netlify.toml unless a base or package directory is set,
-# so this file has to live here. Pages are server-rendered, so the publish
-# directory alone is not the site — the build also emits .netlify/v1/functions.
+# so this file has to live here. Pages are static HTML built at deploy time (or
+# server-rendered with drafts when PREVIEW=true, see web/astro.config.mjs); API
+# routes always run as functions in .netlify/v1/functions.
 [build]
   base = "web"
   command = "npm run build"
@@ -9,3 +10,11 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# The production branch is the live site: static pages, rebuilt with the
+# "Publicar web" button in Sanity Studio (a build hook on the production branch).
+# The main branch deploy (main--nomarq-site.netlify.app) is the preview: pages
+# render on every request and include Sanity drafts. It also needs
+# SANITY_VIEWER_TOKEN (and optionally PREVIEW_PASSWORD) set in the Netlify UI.
+[context.main.environment]
+  PREVIEW = "true"

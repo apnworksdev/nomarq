@@ -13,28 +13,26 @@
       "port": 4321
     },
     {
-      "name": "web-migration",
-      "runtimeExecutable": "env",
+      "name": "web-test-dataset",
+      "runtimeExecutable": "npm",
       "runtimeArgs": [
-        "PUBLIC_SANITY_DATASET=migration",
-        "npm",
         "run",
         "dev",
         "--prefix",
         "web",
         "--",
         "--port",
-        "4330"
+        "4322"
       ],
-      "port": 4330,
-      "autoPort": false
+      "env": {
+        "PUBLIC_SANITY_DATASET": "migration"
+      },
+      "port": 4322
     },
     {
-      "name": "studio-migration",
-      "runtimeExecutable": "env",
+      "name": "studio",
+      "runtimeExecutable": "npm",
       "runtimeArgs": [
-        "SANITY_STUDIO_DATASET=migration",
-        "npm",
         "run",
         "dev",
         "--prefix",

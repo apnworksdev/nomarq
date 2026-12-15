@@ -2,6 +2,9 @@ import { visionTool } from '@sanity/vision';
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 
+import { deployTool } from './components/DeployTool';
+import { resolvePreviewUrl } from './lib/previewUrl';
+import { publishWithNotice } from './lib/publishWithNotice';
 import { schemaTypes } from './schemas';
 import { structure } from './structure';
 
@@ -21,9 +24,17 @@ export default defineConfig({
   dataset,
   plugins: [
     structureTool({ structure }),
+    deployTool(),
     visionTool(),
   ],
   schema: {
     types: schemaTypes,
+  },
+  document: {
+    // "Open preview" in each document's menu opens the page on the preview site.
+    productionUrl: async (prev, { document, getClient }) =>
+      (await resolvePreviewUrl(document, getClient)) ?? prev,
+    actions: (prev) =>
+      prev.map((action) => (action.action === 'publish' ? publishWithNotice(action) : action)),
   },
 });

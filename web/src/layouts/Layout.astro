@@ -7,6 +7,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { HOME_SCROLL_RESTORE_KEY } from '../lib/home-scroll';
 import { getLocaleFromPath } from '../lib/i18n';
+import { isPreview } from '../lib/sanity';
 
 interface Props {
   title: string;
@@ -58,6 +59,7 @@ const locale = getLocaleFromPath(Astro.url.pathname);
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    {isPreview && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
     <ClientRouter />
   </head>
@@ -67,8 +69,30 @@ const locale = getLocaleFromPath(Astro.url.pathname);
       <slot />
     </main>
     <Footer />
+    {
+      isPreview && (
+        <div class="preview-badge" role="status">
+          Preview · borradores incluidos
+        </div>
+      )
+    }
   </body>
 </html>
+
+<style>
+  .preview-badge {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 9999;
+    padding: 6px 10px;
+    background: #000;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1;
+    pointer-events: none;
+  }
+</style>
 
 <script>
   import { initEntryCloseState } from '../lib/entry-close';
