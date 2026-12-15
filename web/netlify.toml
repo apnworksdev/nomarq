@@ -1,0 +1,18 @@
+# Lives in web/ because the Netlify app's Package directory is "web": Netlify
+# reads this file from there, and every path here is relative to web/. Don't set
+# `base` here or move this file to the repo root: Netlify would then look for the
+# server function in web/web/.netlify and every page would 404.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The production branch is the live site: static pages, rebuilt with the
+# "Publicar web" button in Sanity Studio (a build hook on the production branch).
+# The main branch deploy (main--nomarq-site.netlify.app) is the preview: pages
+# render on every request and include Sanity drafts. It also needs
+# SANITY_VIEWER_TOKEN (and optionally PREVIEW_PASSWORD) set in Netlify.
+[context.main.environment]
+  PREVIEW = "true"

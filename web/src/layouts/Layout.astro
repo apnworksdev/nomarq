@@ -7,7 +7,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { HOME_SCROLL_RESTORE_KEY } from '../lib/home-scroll';
 import { getLocaleFromPath } from '../lib/i18n';
-import { isPreview } from '../lib/sanity';
+import { isPreview, showsDrafts } from '../lib/sanity';
 
 interface Props {
   title: string;
@@ -70,7 +70,7 @@ const locale = getLocaleFromPath(Astro.url.pathname);
     </main>
     <Footer />
     {
-      isPreview && (
+      showsDrafts && (
         <div class="preview-badge" role="status">
           Preview · borradores incluidos
         </div>

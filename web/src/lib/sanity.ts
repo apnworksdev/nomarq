@@ -22,7 +22,10 @@ if (isPreview && !token) {
   console.warn('PREVIEW=true without SANITY_VIEWER_TOKEN: showing published content only, no drafts.');
 }
 
-export const sanity = isPreview && token
+/** True when the preview really includes drafts (PREVIEW=true and a token is set). */
+export const showsDrafts = Boolean(isPreview && token);
+
+export const sanity = showsDrafts
   ? createClient({
       projectId,
       dataset,
