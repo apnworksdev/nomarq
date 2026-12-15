@@ -1,5 +1,12 @@
 ---
+export const prerender = true;
+
+import { journalStaticPaths } from '../../../../lib/load-journal';
 import JournalDetailPage from '../../../../views/JournalDetailPage.astro';
+
+export async function getStaticPaths() {
+  return journalStaticPaths('es', 'initiatives');
+}
 
 const { slug } = Astro.params;
 
