@@ -24,12 +24,13 @@ const sectionLabel =
   section === 'recognition' ? copy.about.recognitions : copy.about.initiatives;
 const fallbackCategories = [...JOURNAL_SECTIONS[section].categories];
 
-const entries = await sanity.fetch<JournalEntry[]>(journalsBySectionQuery, {
-  language: locale,
-  defaultLanguage: defaultLocale,
-  section,
-  fallbackCategories,
-});
+const entries =
+  (await sanity.fetch<JournalEntry[]>(journalsBySectionQuery, {
+    language: locale,
+    defaultLanguage: defaultLocale,
+    section,
+    fallbackCategories,
+  })) ?? [];
 ---
 
 <Layout title={`${sectionLabel} — Nomarq`} page="about">

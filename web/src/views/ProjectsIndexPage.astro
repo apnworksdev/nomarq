@@ -17,12 +17,12 @@ interface Props {
 const { locale } = Astro.props;
 const copy = getUi(locale);
 
-const [projects, uses] = await Promise.all([
+const [projectList, useList] = await Promise.all([
   sanity.fetch<Project[]>(projectsQuery, { language: locale, defaultLanguage: defaultLocale }),
   sanity.fetch<UseDocument[]>(usesQuery),
 ]);
-
-const listProjects = projects;
+const listProjects = projectList ?? [];
+const uses = useList ?? [];
 const gridProjects = listProjects.filter(
   (project) => project.selected !== false && (project.images ?? []).some((image) => image.image),
 );
