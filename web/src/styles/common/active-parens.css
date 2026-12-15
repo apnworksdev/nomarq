@@ -18,7 +18,7 @@
   opacity: 0;
   transition: opacity var(--transition-duration) var(--transition-timing-function);
 }
-
+ 
 .active-parens.is-active,
 .active-parens.active {
   padding-left: 6px;
