@@ -20,7 +20,7 @@ const { entries, locale, section } = Astro.props;
   {
     entries.map((entry, index) => {
       const coverImage = (entry.images ?? []).find((image) => image.image);
-      const description = entry.description?.trim() ?? '';
+      const description = entry.shortDescription?.trim() ?? '';
       const categoryLabel = getJournalCategoryDisplayLabel(locale, entry, getJournalCategoryLabel);
       const entryId = entry._id;
       const href = getJournalEntryHref(locale, entry);

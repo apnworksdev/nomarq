@@ -27,6 +27,7 @@ const localizedJournalListProjection = `
   ${localizedJournalCardProjection},
   externalLink,
   "description": ${t('description')},
+  "shortDescription": ${t('shortDescription')},
   "images": images[] ${imageProjection}
 `;
 

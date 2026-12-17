@@ -19,6 +19,7 @@ export type JournalEntry = JournalCard & {
   _id: string;
   externalLink?: string;
   description?: string;
+  shortDescription?: string;
   collaborators?: string;
   photography?: string;
   images?: ImageField[];
