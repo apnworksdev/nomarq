@@ -594,7 +594,9 @@
 @media (max-width: 820px) {
   .project-hero.is-info-open .project-technical {
     box-sizing: border-box;
-    max-height: calc(50dvh - 17px - var(--header-offset) - 40px - 24px);
+    /* Fixed height (not max) so the text below always starts at the same spot. */
+    height: calc(50dvh - 17px - var(--header-offset) - 40px - 24px);
+    max-height: none;
     padding-bottom: 0;
     margin-bottom: 24px;
     overflow-y: auto;
@@ -604,5 +606,58 @@
 
   .project-hero.is-info-open .project-technical::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Fade the bottom edge while there is more to scroll, so it reads as scrollable. */
+  .project-hero.is-info-open .project-technical.has-more-below {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+  }
+
+  /* With the access form: data on the left, form on the right, as on desktop. */
+  .project-hero.is-info-open .project-technical-inner:has(.project-deeper) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--columns-gap);
+    align-items: start;
+  }
+
+  .project-hero.is-info-open .project-technical-inner:has(.project-deeper) .project-technical-main {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+  }
+
+  .project-hero.is-info-open .project-technical-inner:has(.project-deeper) .project-technical-list {
+    grid-column: 1;
+    grid-template-columns: 1fr;
+    row-gap: 0;
+  }
+
+  .project-hero.is-info-open .project-technical-inner:has(.project-deeper) .project-technical-row dd {
+    margin-bottom: 10px;
+  }
+
+  .project-hero.is-info-open .project-technical-inner:has(.project-deeper) .project-deeper-panel {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+  }
+
+  .project-hero.is-info-open .project-technical-inner:has(.project-deeper) .project-deeper-fields {
+    grid-template-columns: 1fr;
+  }
+
+  /* The text continues in the page scroll instead of its own clipped box. */
+  .project-hero.is-info-open:has(.project-technical) .entry-overlay.project-detail {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    overflow: visible;
+  }
+
+  .project-hero.is-info-open:has(.project-technical) .entry-overlay.project-detail .entry-layout-detail,
+  .project-hero.is-info-open:has(.project-technical) .entry-overlay.project-detail .entry-overlay-description {
+    flex: none;
+    max-height: none;
+    overflow: visible;
   }
 }

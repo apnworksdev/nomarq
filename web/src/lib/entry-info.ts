@@ -21,6 +21,29 @@ function setInfoOpen(hero: HTMLElement, open: boolean) {
   }
 }
 
+/** Marks the scrolling info area while content is hidden below, so CSS can fade its bottom edge. */
+function trackHiddenContent(hero: HTMLElement) {
+  const area = hero.querySelector<HTMLElement>('.project-technical');
+  const content = area?.firstElementChild;
+  if (!area || !content) return () => {};
+
+  const update = () => {
+    const hidden = area.scrollHeight - area.scrollTop - area.clientHeight > 4;
+    area.classList.toggle('has-more-below', hidden);
+  };
+
+  const observer = new ResizeObserver(update);
+  observer.observe(area);
+  observer.observe(content);
+  area.addEventListener('scroll', update, { passive: true });
+  update();
+
+  return () => {
+    observer.disconnect();
+    area.removeEventListener('scroll', update);
+  };
+}
+
 export function initEntryInfo() {
   const hero = document.querySelector<HTMLElement>(HERO_SELECTOR);
 
@@ -54,8 +77,10 @@ export function initEntryInfo() {
   mediaQuery.addEventListener('change', onViewportChange);
 
   setInfoOpen(hero, false);
+  const stopTracking = trackHiddenContent(hero);
 
   return () => {
+    stopTracking();
     toggle.removeEventListener('click', onToggle);
     mediaQuery.removeEventListener('change', onViewportChange);
   };

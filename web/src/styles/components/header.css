@@ -15,8 +15,7 @@
   mix-blend-mode: difference;
 }
 
-.header-menu-toggle,
-.header-menu-close {
+.header-menu-toggle {
   display: none;
   cursor: pointer;
   font: inherit;
@@ -152,6 +151,8 @@ html[data-projects-view='list'] .header-nav-view-switch button[data-projects-vie
 
 @media (max-width: 820px) {
   .header {
+    /* Part of the logo box below the baseline of "nomarq" (the tail of the q). */
+    --logo-descender: calc(27px * 74 / 249);
     display: grid;
     align-items: baseline;
     grid-template-columns: repeat(2, 1fr);
@@ -164,9 +165,11 @@ html[data-projects-view='list'] .header-nav-view-switch button[data-projects-vie
     padding-bottom: calc(14px + var(--line-height) + 12px);
   }
 
+  /* Grid baseline sits on the logo box bottom; lift text onto the letters' baseline. */
   .header-menu-toggle {
     display: block;
     position: relative;
+    top: calc(-1 * var(--logo-descender));
     grid-column: 1;
     grid-row: 1;
     justify-self: start;
@@ -186,9 +189,11 @@ html[data-projects-view='list'] .header-nav-view-switch button[data-projects-vie
   }
 
   .header-language-switcher {
-    position: absolute;
-    top: 23px;
-    right: var(--margin);
+    position: relative;
+    top: calc(-1 * var(--logo-descender));
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
     z-index: calc(var(--z-index-mobile-menu) + 2);
   }
 
@@ -212,7 +217,7 @@ html[data-projects-view='list'] .header-nav-view-switch button[data-projects-vie
     z-index: calc(var(--z-index-site-header) + 1);
   }
 
-  .header-menu-close,
+  .header-menu-toggle-close,
   .header-nav-menu-left,
   .header-nav-menu-right {
     display: none;
@@ -230,9 +235,10 @@ html[data-projects-view='list'] .header-nav-view-switch button[data-projects-vie
     z-index: calc(var(--z-index-mobile-menu) + 2);
   }
 
+  /* 12px header padding + 19px logo baseline - 10px from this text's top to its baseline. */
   .header-nav-filter {
     position: absolute;
-    top: 23px;
+    top: 21px;
     right: var(--margin);
     pointer-events: auto;
     z-index: calc(var(--z-index-mobile-menu) + 2);
@@ -250,8 +256,12 @@ html[data-projects-view='list'] .header-nav-view-switch button[data-projects-vie
     color: var(--foreground-color);
   }
 
-  html.mobile-menu-open .header-menu-toggle {
-    visibility: hidden;
+  html.mobile-menu-open .header-menu-toggle-open {
+    display: none;
+  }
+
+  html.mobile-menu-open .header-menu-toggle-close {
+    display: inline;
   }
 
   html.mobile-menu-open .header-nav {
@@ -269,13 +279,6 @@ html[data-projects-view='list'] .header-nav-view-switch button[data-projects-vie
     color: var(--foreground-color);
     mix-blend-mode: normal;
     pointer-events: auto;
-  }
-
-  html.mobile-menu-open .header-menu-close {
-    display: block;
-    position: absolute;
-    top: 23px;
-    left: var(--margin);
   }
 
   html.mobile-menu-open .header-nav-menu-left,

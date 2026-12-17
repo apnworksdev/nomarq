@@ -55,18 +55,11 @@ const closeHref = getLocalizedPath(
     aria-expanded="false"
     aria-controls="mobile-menu"
   >
-    <span data-mobile-menu-toggle-label>{copy.menu}</span>
+    <span class="header-menu-toggle-open" data-mobile-menu-toggle-label>{copy.menu}</span>
+    <span class="header-menu-toggle-close"><span data-mobile-menu-close-label>{copy.close}</span><span aria-hidden="true"> ( X )</span></span>
   </button>
 
   <nav class="header-nav" id="mobile-menu" data-mobile-menu aria-label={locale === 'es' ? 'Principal' : 'Main'}>
-    <button
-      type="button"
-      class="header-menu-close"
-      data-mobile-menu-close
-    >
-      <span data-mobile-menu-close-label>{copy.close}</span><span aria-hidden="true"> ( X )</span>
-    </button>
-
     <div class="header-nav-start">
       <menu class="header-nav-menu-left">
         {

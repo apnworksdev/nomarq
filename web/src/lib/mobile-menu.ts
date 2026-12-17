@@ -1,6 +1,5 @@
 const MENU_OPEN_CLASS = 'mobile-menu-open';
 const TOGGLE_SELECTOR = '[data-mobile-menu-toggle]';
-const CLOSE_SELECTOR = '[data-mobile-menu-close]';
 const MENU_SELECTOR = '[data-mobile-menu]';
 const MOBILE_MQ = '(max-width: 820px)';
 
@@ -80,11 +79,6 @@ export function initMobileMenu() {
 
       const open = !document.documentElement.classList.contains(MENU_OPEN_CLASS);
       setMobileMenuOpen(open);
-      return;
-    }
-
-    if (target.closest(CLOSE_SELECTOR)) {
-      closeMobileMenu();
       return;
     }
 
