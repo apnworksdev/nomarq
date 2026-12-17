@@ -8,40 +8,7 @@ import {
   type LeadInput,
   type LeadRecord,
 } from './lead-profile';
-
-type PlaceHit = {
-  city: string;
-  country: string;
-  label: string;
-};
-
-const PLACE_TYPES = new Set(['city', 'town', 'village', 'municipality', 'hamlet', 'locality']);
-const PHOTON_LANGS = new Set(['default', 'de', 'en', 'fr']);
-const PLACE_SEARCH_DEBOUNCE_MS = 120;
-const PLACE_CACHE_LIMIT = 40;
-
-const placeCache = new Map<string, PlaceHit[]>();
-
-function photonLanguage(language: string) {
-  const code = language.trim().toLowerCase().split('-')[0] ?? '';
-  return PHOTON_LANGS.has(code) ? code : 'default';
-}
-
-function placeCacheKey(query: string, language: string) {
-  return `${photonLanguage(language)}:${query.trim().toLowerCase()}`;
-}
-
-function rememberPlaceHits(key: string, hits: PlaceHit[]) {
-  placeCache.set(key, hits);
-  if (placeCache.size <= PLACE_CACHE_LIMIT) {
-    return;
-  }
-
-  const oldest = placeCache.keys().next().value;
-  if (oldest) {
-    placeCache.delete(oldest);
-  }
-}
+import { suggestCities, type CitySuggestion } from './cities';
 
 function formControl(form: HTMLFormElement, name: string) {
   const control = form.elements.namedItem(name);
@@ -66,10 +33,6 @@ export function readLeadInput(form: HTMLFormElement): LeadInput {
 function setFilled(control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {
   const field = control.closest('.about-form-field, .project-deeper-field');
   field?.classList.toggle('is-filled', control.value.trim().length > 0);
-}
-
-function fieldElement(form: HTMLFormElement, name: string) {
-  return form.querySelector<HTMLElement>(`[data-lead-field="${name}"]`);
 }
 
 function setFieldEnabled(field: HTMLElement, enabled: boolean) {
@@ -154,81 +117,23 @@ export function leadFromForm(form: HTMLFormElement): LeadRecord | null {
   return null;
 }
 
-function clearPlace(form: HTMLFormElement) {
-  const city = formControl(form, 'city');
-  const country = formControl(form, 'country');
-  if (city) city.value = '';
-  if (country) country.value = '';
-}
-
-async function searchPlaces(query: string, signal: AbortSignal): Promise<PlaceHit[]> {
-  const language = document.documentElement.lang || 'en';
-  const cacheKey = placeCacheKey(query, language);
-  const cached = placeCache.get(cacheKey);
-  if (cached) {
-    return cached;
-  }
-
-  const url = new URL('https://photon.komoot.io/api/');
-  url.searchParams.set('q', query);
-  url.searchParams.set('limit', '8');
-  url.searchParams.set('lang', photonLanguage(language));
-
-  const response = await fetch(url, { signal });
-  if (!response.ok) return [];
-
-  const payload = (await response.json()) as {
-    features?: { properties?: Record<string, unknown> }[];
-  };
-  const hits: PlaceHit[] = [];
-
-  for (const feature of payload.features ?? []) {
-    const properties = feature.properties ?? {};
-    const osmKey = String(properties.osm_key ?? '');
-    const osmValue = String(properties.osm_value ?? '');
-    if (osmKey !== 'place' || !PLACE_TYPES.has(osmValue)) continue;
-
-    const city = String(properties.name ?? properties.city ?? '').trim();
-    const country = String(properties.country ?? '').trim();
-    if (!city || !country) continue;
-
-    const label = `${city}, ${country}`;
-    if (hits.some((hit) => hit.label === label)) continue;
-    hits.push({ city, country, label });
-    if (hits.length === 5) break;
-  }
-
-  rememberPlaceHits(cacheKey, hits);
-  return hits;
+/** Whatever is typed is the city; picking a suggestion also fills the country. */
+function setPlace(form: HTMLFormElement, city: string, country: string) {
+  const cityControl = formControl(form, 'city');
+  const countryControl = formControl(form, 'country');
+  if (cityControl) cityControl.value = city;
+  if (countryControl) countryControl.value = country;
 }
 
 function initPlaceField(form: HTMLFormElement) {
-  const field = fieldElement(form, 'city');
   const input = form.querySelector<HTMLInputElement>('[data-lead-place-input]');
   const list = form.querySelector<HTMLUListElement>('[data-lead-place-list]');
-  if (!field || !input || !list) return () => {};
-
-  let request: AbortController | undefined;
-  let timer = 0;
+  if (!input || !list) return () => {};
 
   const hideList = () => {
     list.hidden = true;
     list.replaceChildren();
     input.setAttribute('aria-expanded', 'false');
-    input.setAttribute('aria-busy', 'false');
-  };
-
-  const showStatus = (text: string, busy: boolean) => {
-    list.replaceChildren();
-    const item = document.createElement('li');
-    item.className = 'lead-place-status';
-    item.setAttribute('role', 'status');
-    item.textContent = text;
-    list.append(item);
-    positionList();
-    list.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
-    input.setAttribute('aria-busy', busy ? 'true' : 'false');
   };
 
   const positionList = () => {
@@ -239,110 +144,52 @@ function initPlaceField(form: HTMLFormElement) {
     list.style.width = `${rect.width}px`;
   };
 
-  const choose = (hit: PlaceHit) => {
-    const city = formControl(form, 'city');
-    const country = formControl(form, 'country');
-    if (city) city.value = hit.city;
-    if (country) country.value = hit.country;
+  const choose = (hit: CitySuggestion) => {
+    setPlace(form, hit.city, hit.country);
     input.value = hit.label;
     input.setCustomValidity('');
     setFilled(input);
     hideList();
   };
 
-  const showHits = (hits: PlaceHit[]) => {
-    if (field.hidden || document.activeElement !== input) {
+  const showSuggestions = () => {
+    const hits = suggestCities(input.value, document.documentElement.lang || 'en');
+    if (hits.length === 0) {
       hideList();
       return;
     }
 
-    if (hits.length === 0) {
-      const emptyLabel = input.dataset.leadPlaceEmpty ?? '';
-      if (emptyLabel) showStatus(emptyLabel, false);
-      else hideList();
-      return;
-    }
-
-    list.replaceChildren();
-    input.setAttribute('aria-busy', 'false');
-
-    hits.forEach((hit) => {
-      const item = document.createElement('li');
-      const option = document.createElement('button');
-      option.type = 'button';
-      option.className = 'lead-place-option';
-      option.textContent = hit.label;
-      option.addEventListener('mousedown', (event) => {
-        event.preventDefault();
-        choose(hit);
-      });
-      item.append(option);
-      list.append(item);
-    });
-
+    list.replaceChildren(
+      ...hits.map((hit) => {
+        const item = document.createElement('li');
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'lead-place-option';
+        option.textContent = hit.label;
+        option.addEventListener('mousedown', (event) => {
+          event.preventDefault();
+          choose(hit);
+        });
+        item.append(option);
+        return item;
+      }),
+    );
     positionList();
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
   };
 
-  const runSearch = (query: string) => {
-    const cacheKey = placeCacheKey(query, document.documentElement.lang || 'en');
-    const cached = placeCache.get(cacheKey);
-    if (cached) {
-      showHits(cached);
-      return;
-    }
-
-    const searchingLabel = input.dataset.leadPlaceSearching ?? '';
-    if (searchingLabel) showStatus(searchingLabel, true);
-
-    timer = window.setTimeout(async () => {
-      const next = new AbortController();
-      request = next;
-      try {
-        showHits(await searchPlaces(query, next.signal));
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return;
-        const emptyLabel = input.dataset.leadPlaceEmpty ?? '';
-        if (emptyLabel && document.activeElement === input && !field.hidden) {
-          showStatus(emptyLabel, false);
-          return;
-        }
-        hideList();
-      }
-    }, PLACE_SEARCH_DEBOUNCE_MS);
-  };
-
   const onInput = () => {
-    clearPlace(form);
+    setPlace(form, input.value.trim(), '');
     setFilled(input);
-    window.clearTimeout(timer);
-    request?.abort();
-
-    const query = input.value.trim();
-    if (query.length < 2) {
-      hideList();
-      return;
-    }
-
-    runSearch(query);
+    showSuggestions();
   };
 
-  const onFocus = () => {
-    const query = input.value.trim();
-    if (query.length < 2) {
-      return;
-    }
-
-    window.clearTimeout(timer);
-    request?.abort();
-    runSearch(query);
+  const onFocus = () => showSuggestions();
+  const onBlur = () => window.setTimeout(hideList, 120);
+  const onKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') hideList();
   };
-
-  const onBlur = () => {
-    window.setTimeout(hideList, 120);
-  };
-
   const onScroll = () => {
     if (!list.hidden) positionList();
   };
@@ -350,15 +197,15 @@ function initPlaceField(form: HTMLFormElement) {
   input.addEventListener('input', onInput);
   input.addEventListener('focus', onFocus);
   input.addEventListener('blur', onBlur);
+  input.addEventListener('keydown', onKeydown);
   window.addEventListener('scroll', onScroll, true);
   window.addEventListener('resize', onScroll);
 
   return () => {
-    window.clearTimeout(timer);
-    request?.abort();
     input.removeEventListener('input', onInput);
     input.removeEventListener('focus', onFocus);
     input.removeEventListener('blur', onBlur);
+    input.removeEventListener('keydown', onKeydown);
     window.removeEventListener('scroll', onScroll, true);
     window.removeEventListener('resize', onScroll);
   };
@@ -400,8 +247,8 @@ export function restoreLeadForm(form: HTMLFormElement, stored: Partial<LeadRecor
   });
 
   const place = form.querySelector<HTMLInputElement>('[data-lead-place-input]');
-  if (place && stored.city && stored.country) {
-    place.value = `${stored.city}, ${stored.country}`;
+  if (place && stored.city) {
+    place.value = stored.country ? `${stored.city}, ${stored.country}` : stored.city;
   }
 
   syncLeadFields(form);

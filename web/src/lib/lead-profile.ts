@@ -210,7 +210,7 @@ export function validateLead(input: LeadInput): LeadValidation {
 
   const city = input.city.trim();
   const country = input.country.trim();
-  if (needed.has('city') && (!city || !country)) {
+  if (needed.has('city') && !city) {
     return { ok: false, field: 'place' };
   }
 
