@@ -55,6 +55,7 @@ export const localizedProjectListProjection = `
 
 export const localizedProjectDetailProjection = `
   ${localizedProjectListProjection},
+  mobileTextColor,
   "useRefIds": use[]._ref,
   "collaborators": ${joinReferencedNames('collaborators')},
   "photography": ${joinReferencedNames('photography')},

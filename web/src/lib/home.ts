@@ -30,6 +30,8 @@ export type HomeSectionItem = {
   location?: Location;
   /** Projects only — mirrors Sanity `selected` for the active language. */
   selected?: boolean;
+  /** Projects only — text colour over the cover on phones. */
+  mobileTextColor?: string;
 };
 
 export function getHomeSectionImages(item: HomeSectionItem): HomeSectionImage[] {

@@ -150,13 +150,14 @@ html[data-home-scroll-restore] {
 
   /* Stack section nav + caption as one left-aligned block, vertically centered.
      Keep overlays fixed so text fades in/out with the active section (same as desktop). */
+  /* svh: stable small-viewport height, so the text doesn't move when iOS shows/hides its toolbar. */
   .home-section-nav {
-    top: 50%;
+    top: 50svh;
     transform: translateY(calc(-50% - var(--line-height) - 16px));
   }
 
   .home-section .entry-overlay.entry-layout-overlay {
-    top: 50%;
+    top: 50svh;
     left: 0;
     right: auto;
     bottom: auto;
@@ -232,5 +233,20 @@ html[data-home-scroll-restore] {
   .home-section .entry-overlay-description,
   .home-section .entry-overlay-link {
     transition-duration: 0.01ms;
+  }
+}
+
+/* Per-project text colour over the cover on phones (Sanity "Mobile text colour"). */
+@media (max-width: 820px) {
+  html[data-mobile-text='white'] .home-section-nav,
+  .home-section[data-mobile-text='white'] .entry-overlay.entry-layout-overlay {
+    color: var(--background-color);
+    mix-blend-mode: normal;
+  }
+
+  html[data-mobile-text='black'] .home-section-nav,
+  .home-section[data-mobile-text='black'] .entry-overlay.entry-layout-overlay {
+    color: var(--foreground-color);
+    mix-blend-mode: normal;
   }
 }

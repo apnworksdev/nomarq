@@ -661,3 +661,20 @@
     overflow: visible;
   }
 }
+
+/* Per-project text colour over the photos on phones (Sanity "Mobile text colour"). */
+@media (max-width: 820px) {
+  .project-hero[data-mobile-text='white']:not(.is-info-open) .entry-overlay.project-detail,
+  .project-hero[data-mobile-text='white'].is-priv:not(.is-info-open) .project-technical,
+  .project-hero[data-mobile-text='white'] .entry-gallery-counter {
+    color: var(--background-color);
+    mix-blend-mode: normal;
+  }
+
+  .project-hero[data-mobile-text='black']:not(.is-info-open) .entry-overlay.project-detail,
+  .project-hero[data-mobile-text='black'].is-priv:not(.is-info-open) .project-technical,
+  .project-hero[data-mobile-text='black'] .entry-gallery-counter {
+    color: var(--foreground-color);
+    mix-blend-mode: normal;
+  }
+}

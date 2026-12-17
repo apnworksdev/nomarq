@@ -91,6 +91,24 @@ export default defineType({
       group: 'main',
     }),
     defineField({
+      name: 'mobileTextColor',
+      title: 'Mobile text colour',
+      description:
+        'Colour of the text over the cover photo on phones (project page and home). Automatic inverts the colours of the photo underneath.',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Automatic', value: 'auto' },
+          { title: 'White', value: 'white' },
+          { title: 'Black', value: 'black' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'auto',
+      group: 'main',
+    }),
+    defineField({
       name: 'relatedProjects',
       title: 'Related projects',
       description:

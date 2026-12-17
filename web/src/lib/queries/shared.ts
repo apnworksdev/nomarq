@@ -34,7 +34,16 @@ export type Project = ProjectCard & {
   relatedProjects?: ProjectCard[];
   useRefIds?: string[];
   selected?: boolean;
+  mobileTextColor?: MobileTextColor;
 };
+
+/** Text colour over the cover photo on phones; `auto` keeps the inverted (difference) look. */
+export type MobileTextColor = 'auto' | 'white' | 'black';
+
+/** Only explicit white/black become a data attribute; anything else stays automatic. */
+export function mobileTextAttr(color?: string): 'white' | 'black' | undefined {
+  return color === 'white' || color === 'black' ? color : undefined;
+}
 
 export const imageProjection = `{
   alt,

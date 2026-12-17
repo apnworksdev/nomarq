@@ -38,6 +38,8 @@ interface Props {
   privHref?: string;
   publicHref?: string;
   locale?: 'en' | 'es';
+  /** Text colour over the photos on phones: white, black, or automatic when unset. */
+  mobileTextColor?: 'white' | 'black';
 }
 
 const {
@@ -58,6 +60,7 @@ const {
   relatedEntries,
   relatedHeading,
   relatedTitleId,
+  mobileTextColor,
   deeperSections = [],
   deeperCopy,
   privHref,
@@ -91,6 +94,7 @@ const hasInfo = technicalRows.length > 0 || Boolean(description) || showAccessFo
     data-entry-gallery-root={!isPriv ? '' : undefined}
     data-entry-kind={entryKind}
     data-project-variant={variant}
+    data-mobile-text={mobileTextColor}
   >
     {
       !isPriv && images.length > 0 && (

@@ -9,6 +9,7 @@ const localizedHomeProjectProjection = `
   "shortDescription": ${t('shortDescription')},
   ${localizedLocationProjection},
   "selected": coalesce(selected, true),
+  mobileTextColor,
   "images": images[] ${imageProjection}
 `;
 

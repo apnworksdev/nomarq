@@ -15,6 +15,7 @@ import {
 } from '../lib/home';
 import { splitParagraphs } from '../lib/entry-detail';
 import type { Locale } from '../lib/i18n';
+import { mobileTextAttr } from '../lib/queries/shared';
 
 interface Props {
   section: HomeSection;
@@ -69,6 +70,7 @@ const shortDescriptionParagraphs = item.shortDescription
   data-section-type={section.sectionType}
   data-home-section={index}
   data-home-section-expandable={expandable ? 'true' : 'false'}
+  data-mobile-text={section.sectionType === 'project' ? mobileTextAttr(item.mobileTextColor) : undefined}
 >
   {
     galleryImages.length > 0 && (

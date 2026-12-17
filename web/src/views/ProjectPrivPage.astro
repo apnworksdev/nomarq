@@ -2,6 +2,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 
 import EntryDetailPage from '../components/EntryDetailPage.astro';
+import { mobileTextAttr } from '../lib/queries/shared';
 import type { Locale } from '../lib/i18n';
 import { preparedDeeperSections } from '../lib/load-project';
 import type { Project } from '../lib/queries';
@@ -64,4 +65,5 @@ const privHref = getRelativeLocaleUrl(locale, `/projects/${slug}/priv`);
   privHref={privHref}
   publicHref={publicHref}
   locale={locale}
+  mobileTextColor={mobileTextAttr(project.mobileTextColor)}
 />
