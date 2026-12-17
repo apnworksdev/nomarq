@@ -94,7 +94,7 @@ export default defineType({
       name: 'mobileTextColor',
       title: 'Mobile text colour',
       description:
-        'Colour of the text over the cover photo on phones (project page and home). Automatic inverts the colours of the photo underneath.',
+        'Colour of the text over the photos on the project page, on phones. Automatic inverts the colours of the photo underneath.',
       type: 'string',
       options: {
         list: [
