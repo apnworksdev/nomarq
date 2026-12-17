@@ -2,12 +2,10 @@ import { getActiveHomeSection, onHomeActiveSectionChange } from './home-active-s
 
 /*
  * Per-project text colour over the photos on phones (Sanity "Mobile text colour").
- * Sections and project pages carry it as data-mobile-text; this mirrors the one that
- * is currently under the fixed header onto <html>, so the header and the home section
- * numbers follow it too. CSS only uses it on mobile.
+ * Home sections carry it as data-mobile-text; this mirrors the active one onto <html>
+ * so the fixed section numbers follow it too. The header keeps its automatic colour.
+ * CSS only uses it on mobile.
  */
-
-const HEADER_CLEARANCE = 60;
 
 function applyToPage(color?: string | null) {
   const root = document.documentElement;
@@ -21,33 +19,8 @@ function trackHome() {
   return onHomeActiveSectionChange(update);
 }
 
-/** The colour applies while the photos are under the header and the info panel is closed. */
-function trackProject(hero: HTMLElement) {
-  const update = () => {
-    const overPhoto =
-      !hero.classList.contains('is-info-open') &&
-      hero.getBoundingClientRect().bottom > HEADER_CLEARANCE;
-    applyToPage(overPhoto ? hero.dataset.mobileText : null);
-  };
-
-  const classes = new MutationObserver(update);
-  classes.observe(hero, { attributes: true, attributeFilter: ['class'] });
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update);
-  update();
-
-  return () => {
-    classes.disconnect();
-    window.removeEventListener('scroll', update);
-    window.removeEventListener('resize', update);
-  };
-}
-
 function initMobileText() {
   if (document.querySelector('[data-home-section]')) return trackHome();
-
-  const hero = document.querySelector<HTMLElement>('[data-entry-detail][data-mobile-text]');
-  if (hero) return trackProject(hero);
 
   applyToPage(null);
   return () => {};

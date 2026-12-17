@@ -346,16 +346,3 @@ html[data-projects-view='list'] .header-nav-view-switch button[data-projects-vie
     text-align: center;
   }
 }
-
-/* Per-project text colour over the photo on phones (see lib/mobile-text.ts). */
-@media (max-width: 820px) {
-  html[data-mobile-text='white']:not(.mobile-menu-open) .header {
-    color: var(--background-color);
-    mix-blend-mode: normal;
-  }
-
-  html[data-mobile-text='black']:not(.mobile-menu-open) .header {
-    color: var(--foreground-color);
-    mix-blend-mode: normal;
-  }
-}
